@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_empty_filter_results">No s\'ha trobat cap activitat que coincideixi amb els filtres.</string>
+    <string name="list_summary_count">%1$d activitats en curs</string>
+</resources>
