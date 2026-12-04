@@ -111,11 +111,6 @@ class AllTasksFragment : Fragment() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.refresh()
-    }
-
     override fun onDestroyView() {
         view?.findViewById<RecyclerView>(R.id.recyclerViewAllTasks)?.adapter = null
         taskAdapter = null
