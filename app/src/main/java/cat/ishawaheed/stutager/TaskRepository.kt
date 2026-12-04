@@ -2,9 +2,11 @@ package cat.ishawaheed.stutager
 
 import android.content.Context
 import androidx.core.content.edit
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 
 /**
- * Comparteix una única llista mutable de tasques durant el procés.
+ * Font única de les tasques: manté la llista mutable i centralitza tots els canvis.
  * Només els identificadors de les tasques d'exemple eliminades es desen a SharedPreferences.
  */
 object TaskRepository {
@@ -12,22 +14,39 @@ object TaskRepository {
     private const val USER_ID_PREFIX = "user-"
     private val SUMMARY_IDS = setOf("prototip", "examen", "java")
     private val items = mutableListOf<TaskItem>()
+    private val _taskChanges = MutableLiveData<List<TaskItem>>()
     private var initialized = false
     private var nextUserId = 1L
 
+    /** Les pantalles poden observar els canvis; només el repositori pot publicar-los. */
+    val taskChanges: LiveData<List<TaskItem>> = _taskChanges
+
     private fun initialize(context: Context) {
         if (initialized) return
-        val preferences = context.getSharedPreferences("task_state", Context.MODE_PRIVATE)
+        val appContext = context.applicationContext
+        val preferences = appContext.getSharedPreferences("task_state", Context.MODE_PRIVATE)
         val deleted = preferences.getStringSet("deleted_ids", emptySet()).orEmpty()
-        items.addAll(sampleTasks(context).filter { it.id !in deleted })
+        items.addAll(sampleTasks(appContext).filter { it.id !in deleted })
         initialized = true
+        publishSnapshot()
+    }
+
+    /** Publica una còpia de la llista inicial i després de cada canvi reeixit. */
+    private fun publishSnapshot() {
+        _taskChanges.value = items.toList()
     }
 
     /** Retorna la llista general o un resum amb les tasques noves abans de les d'exemple. */
     fun tasks(context: Context, summary: Boolean = false): List<TaskItem> {
         initialize(context)
-        if (!summary) return items.toList()
-        return items.filter { it.id.startsWith(USER_ID_PREFIX) || it.id in SUMMARY_IDS }
+        return if (summary) summaryOf(items) else items.toList()
+    }
+
+    /** Tria fins a tres tasques amb IDs diferents, primer les noves i després les d'exemple. */
+    fun summaryOf(tasks: List<TaskItem>): List<TaskItem> {
+        val newTasks = tasks.filter { it.id.startsWith(USER_ID_PREFIX) }
+        val sampleTasks = tasks.filter { it.id in SUMMARY_IDS }
+        return (newTasks + sampleTasks).distinctBy { it.id }
             .take(SUMMARY_IDS.size)
     }
 
@@ -41,6 +60,7 @@ object TaskRepository {
         initialize(context)
         val created = task.copy(id = "$USER_ID_PREFIX${nextUserId++}")
         items.add(0, created)
+        publishSnapshot()
         return created
     }
 
@@ -50,6 +70,7 @@ object TaskRepository {
         val index = items.indexOfFirst { it.id == task.id }
         if (index == -1) return false
         items[index] = task
+        publishSnapshot()
         return true
     }
 
@@ -60,10 +81,12 @@ object TaskRepository {
         if (index == -1) return false
         items.removeAt(index)
         if (!id.startsWith(USER_ID_PREFIX)) {
-            val preferences = context.getSharedPreferences("task_state", Context.MODE_PRIVATE)
+            val preferences = context.applicationContext
+                .getSharedPreferences("task_state", Context.MODE_PRIVATE)
             val deleted = preferences.getStringSet("deleted_ids", emptySet()).orEmpty() + id
             preferences.edit { putStringSet("deleted_ids", deleted) }
         }
+        publishSnapshot()
         return true
     }
 
