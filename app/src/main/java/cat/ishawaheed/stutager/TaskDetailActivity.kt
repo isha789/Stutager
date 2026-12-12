@@ -18,6 +18,7 @@ import androidx.appcompat.app.AlertDialog
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.lifecycle.ViewModelProvider
 
 /**
  * TaskDetailActivity
@@ -31,11 +32,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 class TaskDetailActivity : AppCompatActivity() {
     private lateinit var task: TaskItem
     private var deleteDialog: AlertDialog? = null
+    private lateinit var viewModel: TaskDetailViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(this)[TaskDetailViewModel::class.java]
         val taskId = intent.getStringExtra(TaskRepository.EXTRA_TASK_ID)
-        val selectedTask = taskId?.let { TaskRepository.find(this, it) }
+        viewModel.load(taskId)
+        val selectedTask = viewModel.uiState.value?.task
         if (selectedTask == null) {
             Toast.makeText(this, R.string.form_task_unavailable, Toast.LENGTH_SHORT).show()
             finish()
@@ -44,6 +48,37 @@ class TaskDetailActivity : AppCompatActivity() {
         task = selectedTask
         setContentView(R.layout.activity_task_detail)
         applySystemBarInsets()
+        viewModel.uiState.observe(this) { state ->
+            val deleted = state.deleteSucceeded
+
+            if (deleted != null) {
+                val message = if (deleted) {
+                    getString(R.string.form_task_deleted, state.task?.title.orEmpty())
+                } else {
+                    getString(R.string.form_task_unavailable)
+                }
+
+                deleteDialog?.dismiss()
+                viewModel.onDeleteHandled()
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                finish()
+
+                return@observe
+            }
+            if (state.unavailable) {
+                Toast.makeText(
+                    this,
+                    R.string.form_task_unavailable,
+                    Toast.LENGTH_SHORT
+                ).show()
+                finish()
+            } else {
+                state.task?.let { loadedTask ->
+                    task = loadedTask
+                    renderTask()
+                }
+            }
+        }
         findViewById<ImageView>(R.id.btnBack).setOnClickListener {
             finish()
         }
@@ -61,47 +96,55 @@ class TaskDetailActivity : AppCompatActivity() {
         if (savedInstanceState?.getBoolean("delete_dialog_open") == true) showDeleteDialog()
     }
 
-    /** Actualitza totes les dades visibles quan es torna del formulari d'edició. */
-    override fun onResume() {
-        super.onResume()
-        if (isFinishing) return
-        val updated = TaskRepository.find(this, task.id)
-        if (updated == null) {
-            Toast.makeText(this, R.string.form_task_unavailable, Toast.LENGTH_SHORT).show()
-            finish()
-            return
-        }
-        task = updated
+
+    /** Mostra les dades de la tasca actual: textos, icona, prioritat i estat. */
+    private fun renderTask() {
         findViewById<TextView>(R.id.tvTaskTitle).text = task.title
         findViewById<TextView>(R.id.tvTaskStatus).text = task.status
         findViewById<TextView>(R.id.tvTaskDate).text = task.date
         findViewById<TextView>(R.id.tvTaskModule).text = task.module
         findViewById<TextView>(R.id.tvTaskNotes).text = task.notes
+
         findViewById<ImageView>(R.id.ivDetailTaskType).apply {
-            setImageResource(if (task.isExam) R.drawable.ic_exam else R.drawable.ic_task)
-            contentDescription = getString(if (task.isExam) R.string.type_examen else R.string.type_treball)
-        }
-        findViewById<TextView>(R.id.tvTaskPriority).apply {
-            text = getString(R.string.priority_detail, getString(task.priorityLabel))
-            val priorityColor = themeColor(
-                if (task.priorityIndex == 2) androidx.appcompat.R.attr.colorError
-                else com.google.android.material.R.attr.colorOnSurfaceVariant
+            setImageResource(
+                if (task.isExam) R.drawable.ic_exam else R.drawable.ic_task
             )
+            contentDescription = getString(
+                if (task.isExam) R.string.type_examen else R.string.type_treball
+            )
+        }
+
+        findViewById<TextView>(R.id.tvTaskPriority).apply {
+            text = getString(
+                R.string.priority_detail,
+                getString(task.priorityLabel)
+            )
+
+            val priorityColor = themeColor(
+                if (task.priorityIndex == 2) {
+                    androidx.appcompat.R.attr.colorError
+                } else {
+                    com.google.android.material.R.attr.colorOnSurfaceVariant
+                }
+            )
+
             setTextColor(priorityColor)
             compoundDrawableTintList = ColorStateList.valueOf(priorityColor)
         }
+
         val (badgeBackground, badgeText) = when (task.badgeType) {
             BadgeType.BLUE -> R.drawable.badge_blue to R.color.badge_blue_text
             BadgeType.GREEN -> R.drawable.badge_green to R.color.badge_green_text
             BadgeType.RED -> R.drawable.badge_red to R.color.badge_red_text
             BadgeType.YELLOW -> R.drawable.badge_yellow to R.color.badge_yellow_text
         }
+
         findViewById<TextView>(R.id.tvTaskStatus).apply {
             setBackgroundResource(badgeBackground)
             setTextColor(getColor(badgeText))
         }
-
     }
+
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("delete_dialog_open", deleteDialog?.isShowing == true)
@@ -235,14 +278,7 @@ class TaskDetailActivity : AppCompatActivity() {
         }
 
         btnConfirm.setOnClickListener {
-            if (TaskRepository.delete(this, task.id)) {
-                Toast.makeText(this, getString(R.string.form_task_deleted, task.title), Toast.LENGTH_SHORT).show()
-                android.util.Log.d("TaskDetailActivity", "Eliminada la tasca amb ID: ${task.id}")
-            } else {
-                Toast.makeText(this, R.string.form_task_unavailable, Toast.LENGTH_SHORT).show()
-            }
-            dialog.dismiss()
-            finish()
+            viewModel.deleteTask()
         }
 
         dialog.show()
