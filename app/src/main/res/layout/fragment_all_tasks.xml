@@ -24,7 +24,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="10dp">
+                android:paddingVertical="4dp">
 
                 <ImageView
                     android:importantForAccessibility="no"
@@ -32,13 +32,22 @@
                     android:layout_height="20dp"
                     android:src="@drawable/ic_search" />
 
-                <TextView
+                <EditText
+                    android:id="@+id/taskSearch"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginHorizontal="8dp"
                     android:layout_weight="1"
-                    android:text="@string/search_tasks_hint"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:background="@null"
+                    android:hint="@string/search_tasks_hint"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:singleLine="true"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOnSurfaceVariant"
                     android:textSize="16sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -58,52 +67,16 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <LinearLayout
-            android:id="@+id/activityTabs"
+        <include
+            layout="@layout/task_type_filter"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/chip_selected_bg"
-                android:fontFamily="sans-serif-medium"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="@string/filter_all"
-                android:textColor="?attr/colorOnSecondary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/chip_unselected_bg"
-                android:fontFamily="sans-serif-medium"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="@string/filter_works"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/chip_unselected_bg"
-                android:fontFamily="sans-serif-medium"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="@string/filter_exams"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="14sp" />
-        </LinearLayout>
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="12dp" />
 
         <TextView
             android:id="@+id/tvTasksCount"
+            android:accessibilityLiveRegion="polite"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="16dp"
@@ -128,8 +101,9 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="80dp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="@dimen/task_list_padding_end"
+            android:paddingBottom="@dimen/task_list_padding_bottom" />
 
     </LinearLayout>
 

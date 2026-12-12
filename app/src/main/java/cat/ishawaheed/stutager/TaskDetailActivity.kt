@@ -2,33 +2,19 @@ package cat.ishawaheed.stutager
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.os.Bundle
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.TextViewCompat
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import androidx.lifecycle.ViewModelProvider
 
-/**
- * TaskDetailActivity
- *
- * Activity that displays detailed information about a specific task.
- *
- * Loads task data from [TaskRepository] using the task ID passed in the Intent
- * and provides navigation to edit the task or display a deletion confirmation dialog.
- */
-
+/** Mostra la tasca seleccionada i ofereix les accions d’edició i eliminació. */
 class TaskDetailActivity : AppCompatActivity() {
     private lateinit var task: TaskItem
     private var deleteDialog: AlertDialog? = null
@@ -96,7 +82,6 @@ class TaskDetailActivity : AppCompatActivity() {
         if (savedInstanceState?.getBoolean("delete_dialog_open") == true) showDeleteDialog()
     }
 
-
     /** Mostra les dades de la tasca actual: textos, icona, prioritat i estat. */
     private fun renderTask() {
         findViewById<TextView>(R.id.tvTaskTitle).text = task.title
@@ -129,7 +114,7 @@ class TaskDetailActivity : AppCompatActivity() {
             )
 
             setTextColor(priorityColor)
-            compoundDrawableTintList = ColorStateList.valueOf(priorityColor)
+            TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(priorityColor))
         }
 
         val (badgeBackground, badgeText) = when (task.badgeType) {
@@ -145,7 +130,6 @@ class TaskDetailActivity : AppCompatActivity() {
         }
     }
 
-
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("delete_dialog_open", deleteDialog?.isShowing == true)
         super.onSaveInstanceState(outState)
@@ -155,136 +139,18 @@ class TaskDetailActivity : AppCompatActivity() {
         deleteDialog?.dismiss()
         super.onDestroy()
     }
-    /**
-     *
-     * TaskDetailActivity - showDetaileDialog()
-     *
-     * Constructs and displays a custom modal confirmation dialog for deleting the current task.
-     *
-     */
+
+    /** Manté la confirmació oberta després d’un gir i només elimina si es confirma. */
     private fun showDeleteDialog() {
         if (deleteDialog?.isShowing == true) return
-        val taskTitle = task.title
-
-        val context = this
-        val dialogContainer = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(24), dp(24), dp(24), dp(24))
-            background = ContextCompat.getDrawable(context, R.drawable.bg_card_rounded)
-
-            // Red Trash Bin Icon
-            val iconView = ImageView(context).apply {
-                setImageResource(R.drawable.ic_delete)
-                setColorFilter(themeColor(androidx.appcompat.R.attr.colorError))
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-                    bottomMargin = dp(12)
-                }
-            }
-            addView(iconView)
-
-            // Title
-            val titleView = TextView(context).apply {
-                text = getString(R.string.delete_dialog_title_q)
-                setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface))
-                textSize = 22f
-                setTypeface(typeface, Typeface.BOLD)
-                gravity = Gravity.CENTER
-            }
-            addView(titleView)
-
-            // Message
-            val messageView = TextView(context).apply {
-                text = getString(R.string.delete_dialog_message_target, taskTitle)
-                setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant))
-                textSize = 15f
-                gravity = Gravity.CENTER
-                setLineSpacing(dp(3).toFloat(), 1f)
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    topMargin = dp(8)
-                    bottomMargin = dp(16)
-                }
-            }
-            addView(messageView)
-
-            // Horizontal buttons row
-            val buttonsRow = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-
-                val btnCancel = MaterialButton(
-                    context,
-                    null,
-                    com.google.android.material.R.attr.materialButtonOutlinedStyle
-                ).apply {
-                    id = R.id.btnCancel
-                    text = getString(R.string.cancel_btn)
-                    setTextColor(themeColor(androidx.appcompat.R.attr.colorPrimary))
-                    isAllCaps = false
-                    textSize = 15f
-                    setTypeface(typeface, Typeface.BOLD)
-                    strokeColor = ColorStateList.valueOf(themeColor(com.google.android.material.R.attr.colorOutline))
-                    strokeWidth = dp(1)
-                    backgroundTintList = ColorStateList.valueOf(themeColor(com.google.android.material.R.attr.colorSurface))
-                    cornerRadius = dp(12)
-                    minHeight = dp(48)
-                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                        marginEnd = dp(6)
-                    }
-                }
-
-                val btnConfirm = MaterialButton(context).apply {
-                    id = R.id.btnDelete
-                    text = getString(R.string.delete_btn)
-                    setTextColor(themeColor(com.google.android.material.R.attr.colorOnError))
-                    isAllCaps = false
-                    textSize = 15f
-                    setTypeface(typeface, Typeface.BOLD)
-                    backgroundTintList = ColorStateList.valueOf(themeColor(androidx.appcompat.R.attr.colorError))
-                    cornerRadius = dp(12)
-                    minHeight = dp(48)
-                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                        marginStart = dp(6)
-                    }
-                }
-
-                addView(btnCancel)
-                addView(btnConfirm)
-            }
-            addView(buttonsRow)
-        }
-
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setView(dialogContainer)
-            .create()
-        deleteDialog = dialog
-        ViewCompat.setAccessibilityPaneTitle(dialogContainer, getString(R.string.delete_dialog_title_q))
-        dialog.setOnDismissListener { deleteDialog = null }
-
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-        val btnCancel = dialogContainer.findViewById<MaterialButton>(R.id.btnCancel)
-        val btnConfirm = dialogContainer.findViewById<MaterialButton>(R.id.btnDelete)
-
-        btnCancel.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        btnConfirm.setOnClickListener {
-            viewModel.deleteTask()
-        }
-
-        dialog.show()
+        deleteDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.delete_dialog_title_q)
+            .setMessage(getString(R.string.delete_dialog_message_target, task.title))
+            .setNegativeButton(R.string.cancel_btn, null)
+            .setPositiveButton(R.string.delete_btn) { _, _ -> viewModel.deleteTask() }
+            .setOnDismissListener { deleteDialog = null }
+            .show()
     }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun themeColor(attribute: Int): Int = MaterialColors.getColor(this, attribute, javaClass.simpleName)
 }

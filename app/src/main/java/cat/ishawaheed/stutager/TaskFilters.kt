@@ -13,4 +13,8 @@ data class TaskFilters(
     val isExam: Boolean? = null,
     val status: String? = null,
     val priorityIndex: Int? = null
-)
+) {
+    val hasActiveFilters: Boolean
+        get() = query.isNotBlank() || module != null || isExam != null ||
+            status != null || priorityIndex != null
+}

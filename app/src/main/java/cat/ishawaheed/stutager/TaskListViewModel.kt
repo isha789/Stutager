@@ -31,7 +31,7 @@ class TaskListViewModel(application: Application) : AndroidViewModel(application
 
     /** Publica els filtres seleccionats perquè es torni a calcular la llista general. */
     fun setFilters(filters: TaskFilters) {
-        _activeFilters.value = filters
+        if (_activeFilters.value != filters) _activeFilters.value = filters
     }
 
     /** Amb observadors actius, torna a filtrar el conjunt complet quan canvia una font. */

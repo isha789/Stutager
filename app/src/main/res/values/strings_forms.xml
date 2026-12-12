@@ -7,6 +7,5 @@
     <string name="form_task_unavailable">Aquesta tasca ja no està disponible.</string>
     <string name="form_task_deleted">S’ha eliminat «%1$s».</string>
     <string name="form_filters_reset">S’han restablert els filtres.</string>
-    <string name="form_filters_demo">Els filtres de demostració no canvien la llista.</string>
     <string name="form_preferences_demo">Les preferències de demostració no es desen.</string>
 </resources>

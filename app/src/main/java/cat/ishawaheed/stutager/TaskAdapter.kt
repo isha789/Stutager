@@ -11,7 +11,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 
 /**
  * Connecta les tasques amb les files del RecyclerView.
- * [onItemClick] avisa l'Activity de quina tasca s'ha premut.
+ * [onItemClick] avisa el Fragment de quina tasca s'ha premut.
  */
 class TaskAdapter(
     private var tasks: List<TaskItem>,

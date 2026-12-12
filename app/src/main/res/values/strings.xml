@@ -27,8 +27,7 @@
 
     <string name="menu_desc">Menú</string>
     <string name="back_desc">Torna enrere</string>
-    <string name="search_activities_hint">Cerca d’activitats (demostració)</string>
-    <string name="search_tasks_hint">Cerca de tasques (demostració)</string>
+    <string name="search_tasks_hint">Cerca per títol o mòdul</string>
     <string name="filter_all">Totes</string>
     <string name="filter_works">Treballs</string>
     <string name="filter_exams">Exàmens</string>
@@ -80,20 +79,16 @@
     <string name="sort_date">Data</string>
     <string name="sort_priority">Prioritat</string>
     <string name="preferences_show_completed">Mostra les activitats completades</string>
-    <string name="filters_title">Filtres i resultats</string>
+    <string name="filters_title">Filtres</string>
     <string name="filters_apply">Aplica</string>
     <string name="filters_status_label">Estat</string>
     <string name="filters_priority_label">Prioritat</string>
     <string name="filters_clear">Neteja</string>
-    <string name="filters_results_count">2 resultats</string>
-    <string name="filters_module_dsam">DSAM</string>
     <string name="filters_second_title">Informe accessibilitat</string>
-    <string name="filter_tots">Tots</string>
     <string name="priority_alta_short">Alta</string>
     <string name="priority_mitjana_short">Mitjana</string>
 
     <string-array name="filter_status_options">
-        <item>Pendents i en curs</item>
         <item>Tots els estats</item>
         <item>Pendent</item>
         <item>En curs</item>
@@ -102,14 +97,14 @@
 
     <string-array name="filter_priority_options">
         <item>Totes</item>
-        <item>Alta</item>
-        <item>Mitjana</item>
         <item>Baixa</item>
+        <item>Mitjana</item>
+        <item>Alta</item>
     </string-array>
 
     <string-array name="filter_module_options">
-        <item>DSAM</item>
         <item>Tots els mòduls</item>
+        <item>DSAM</item>
         <item>Programació</item>
         <item>Accés a dades</item>
         <item>Digitalització</item>
@@ -160,11 +155,6 @@
         <item quantity="one">%d tasca</item>
         <item quantity="many">%d tasques</item>
         <item quantity="other">%d tasques</item>
-    </plurals>
-    <plurals name="filter_result_count">
-        <item quantity="one">%d resultat</item>
-        <item quantity="many">%d resultats</item>
-        <item quantity="other">%d resultats</item>
     </plurals>
     <string name="priority_detail">Prioritat %1$s</string>
     <string name="priority_baixa_short">Baixa</string>

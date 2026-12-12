@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reservem espai sota l’última fila per al botó d’afegir. -->
+    <dimen name="task_list_padding_end">16dp</dimen>
+    <dimen name="task_list_padding_bottom">80dp</dimen>
+</resources>

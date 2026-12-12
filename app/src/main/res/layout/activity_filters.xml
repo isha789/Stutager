@@ -5,7 +5,6 @@
     android:fillViewport="true">
 
     <LinearLayout
-        android:id="@+id/filtersContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -59,7 +58,7 @@
             android:drawablePadding="12dp"
             android:drawableTint="?attr/colorSecondary"
             android:hint="@string/search_tasks_hint"
-            android:imeOptions="actionSearch"
+            android:imeOptions="actionDone"
             android:inputType="text|textCapSentences"
             android:maxLines="1"
             android:minHeight="48dp"
@@ -105,96 +104,18 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="4dp"
+                android:labelFor="@id/typeFilterToggleGroup"
+                android:text="@string/type_label"
+                android:textColor="?attr/colorSecondary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="76dp"
-                    android:layout_height="wrap_content"
-                    android:text="@string/type_label"
-                    android:textColor="?attr/colorSecondary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.button.MaterialButtonToggleGroup
-                    android:id="@+id/typeFilterToggleGroup"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:checkedButton="@id/typeFilterWorksButton"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/typeFilterAllButton"
-                        style="?attr/materialButtonOutlinedStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="48dp"
-                        android:minHeight="48dp"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:text="@string/filter_tots"
-                        android:textAllCaps="false"
-                        android:textColor="@color/toggle_foreground"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/toggle_background"
-                        app:cornerRadius="12dp"
-                        app:strokeColor="?attr/colorOutline"
-                        app:strokeWidth="1dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/typeFilterWorksButton"
-                        style="?attr/materialButtonOutlinedStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="48dp"
-                        android:minHeight="48dp"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:text="@string/type_treball"
-                        android:textAllCaps="false"
-                        android:textColor="@color/toggle_foreground"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/toggle_background"
-                        app:cornerRadius="12dp"
-                        app:strokeColor="?attr/colorOutline"
-                        app:strokeWidth="1dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/typeFilterExamsButton"
-                        style="?attr/materialButtonOutlinedStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="48dp"
-                        android:minHeight="48dp"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:text="@string/type_examen"
-                        android:textAllCaps="false"
-                        android:textColor="@color/toggle_foreground"
-                        android:textSize="12sp"
-                        app:backgroundTint="@color/toggle_background"
-                        app:cornerRadius="12dp"
-                        app:strokeColor="?attr/colorOutline"
-                        app:strokeWidth="1dp" />
-
-                </com.google.android.material.button.MaterialButtonToggleGroup>
-
-            </LinearLayout>
+            <include layout="@layout/task_type_filter" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -268,7 +189,7 @@
                     android:id="@+id/clearFiltersButton"
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="12dp"
                     android:layout_weight="1"
                     android:minHeight="48dp"
@@ -283,7 +204,7 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/applyFiltersButton"
                     android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:minHeight="48dp"
                     android:text="@string/filters_apply"
@@ -295,286 +216,5 @@
             </LinearLayout>
 
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="12dp"
-            android:background="?attr/colorOutlineVariant" />
-<!--
-        <TextView
-            android:id="@+id/tvFilterResultsCount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/filters_results_count"
-            android:textColor="?attr/colorSecondary"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="12dp">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/moduleFilterChip"
-                style="@style/Widget.Material3.Chip.Input"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/filters_module_dsam"
-                android:textColor="?attr/colorSecondary"
-                app:chipBackgroundColor="?attr/colorPrimaryContainer"
-                app:closeIconTint="?attr/colorSecondary"
-                app:closeIconVisible="true"
-                app:ensureMinTouchTargetSize="true" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/typeFilterChip"
-                style="@style/Widget.Material3.Chip.Input"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/type_treball"
-                android:textColor="?attr/colorSecondary"
-                app:chipBackgroundColor="?attr/colorPrimaryContainer"
-                app:closeIconTint="?attr/colorSecondary"
-                app:closeIconVisible="true"
-                app:ensureMinTouchTargetSize="true" />
-
-        </com.google.android.material.chip.ChipGroup>
--->
-        <!--
-
-        1r targeta demostració
-        <LinearLayout
-            android:id="@+id/firstFilterResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_rounded"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="14dp">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginEnd="12dp"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ic_document_blue"
-                app:tint="?attr/colorSecondary" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/task_title_prototip"
-                    android:textColor="?attr/colorSecondary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/module_dsam"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_calendar"
-                        app:tint="?attr/colorSecondary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_marginEnd="12dp"
-                        android:text="@string/date_prototip"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp" />
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_flag"
-                        app:tint="?attr/colorError" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:text="@string/priority_alta_short"
-                        android:textColor="?attr/colorError"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_badge_en_curs"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:text="@string/status_in_progress"
-                    android:textColor="?attr/colorOnSecondaryContainer"
-                    android:textSize="12sp" />
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="8dp"
-                    android:importantForAccessibility="no"
-                    app:srcCompat="@drawable/ic_chevron_right"
-                    app:tint="?attr/colorSecondary" />
-
-            </LinearLayout>
-
-        </LinearLayout>
--->
-        <!--
-        2a targeta demostració
-        <LinearLayout
-            android:id="@+id/secondFilterResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_card_rounded"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="14dp">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginEnd="12dp"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ic_document_blue"
-                app:tint="?attr/colorSecondary" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/filters_second_title"
-                    android:textColor="?attr/colorSecondary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/module_dsam"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_calendar"
-                        app:tint="?attr/colorSecondary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_marginEnd="12dp"
-                        android:text="@string/date_accessibility"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp" />
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_flag"
-                        app:tint="@color/icon_orange" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:text="@string/priority_mitjana_short"
-                        android:textColor="@color/badge_yellow_text"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_badge_pendent"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:text="@string/status_pending"
-                    android:textColor="@color/badge_yellow_text"
-                    android:textSize="12sp" />
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="8dp"
-                    android:importantForAccessibility="no"
-                    app:srcCompat="@drawable/ic_chevron_right"
-                    app:tint="?attr/colorSecondary" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-        -->
-
     </LinearLayout>
-
 </ScrollView>

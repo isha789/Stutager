@@ -16,8 +16,8 @@ enum class TaskSaveResult {
     UNAVAILABLE
 }
 
-class TaskEditViewModel (application: Application
-) : AndroidViewModel(application) {
+/** Valida el títol, desa la tasca al repositori i comunica el resultat al formulari. */
+class TaskEditViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableLiveData(TaskEditUiState())
 
     val uiState: LiveData<TaskEditUiState> = _uiState
@@ -40,6 +40,7 @@ class TaskEditViewModel (application: Application
         return !titleRequired
     }
 
+    /** Evita repetir el missatge i el tancament quan es torna a observar l’estat. */
     fun onSaveHandled() {
         val currentState = _uiState.value ?: return
 

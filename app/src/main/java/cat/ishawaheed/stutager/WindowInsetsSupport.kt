@@ -2,18 +2,14 @@ package cat.ishawaheed.stutager
 
 import android.view.View
 import android.view.ViewGroup
-import android.view.Gravity
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.doOnLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 
-/** Keeps XML content clear of system bars and the on-screen keyboard. */
+/** Evita que les barres del sistema i el teclat tapin el contingut. */
 fun AppCompatActivity.applySystemBarInsets() {
     enableEdgeToEdge()
     val root = findViewById<View>(android.R.id.content)
@@ -28,7 +24,7 @@ fun AppCompatActivity.applySystemBarInsets() {
     }
 }
 
-/** ToggleGroup forces single-line labels during inflation; allow user-scaled text to wrap. */
+/** Permet que les etiquetes dels botons ocupin diverses línies quan s’amplia el text. */
 fun MaterialButtonToggleGroup.allowLabelWrapping() {
     for (i in 0 until childCount) {
         (getChildAt(i) as? MaterialButton)?.apply {
@@ -41,43 +37,6 @@ fun MaterialButtonToggleGroup.allowLabelWrapping() {
                     paddingEnd.coerceAtMost(inset), paddingBottom)
             }
             layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-        }
-    }
-}
-
-/** Preserve the original tab widths unless their complete labels no longer fit. */
-fun LinearLayout.fitTabLabels() {
-    doOnLayout {
-        val labels = (0 until childCount).mapNotNull { getChildAt(it) as? TextView }
-        val required = labels.sumOf { label ->
-            val margins = label.layoutParams as LinearLayout.LayoutParams
-            (label.paint.measureText(label.text.toString()) + label.compoundPaddingLeft +
-                label.compoundPaddingRight + margins.leftMargin + margins.rightMargin).toDouble()
-        }
-        if (required > width - paddingLeft - paddingRight) {
-            labels.forEach { label ->
-                val inset = (4 * resources.displayMetrics.density).toInt()
-                label.setPaddingRelative(label.paddingStart.coerceAtMost(inset), label.paddingTop,
-                    label.paddingEnd.coerceAtMost(inset), label.paddingBottom)
-                label.layoutParams = (label.layoutParams as LinearLayout.LayoutParams).apply {
-                    width = 0
-                    weight = 1f
-                    height = ViewGroup.LayoutParams.MATCH_PARENT
-                }
-            }
-        }
-    }
-}
-
-/** Keep result metadata visible when enlarged text leaves no space beside the badge. */
-fun LinearLayout.stackResultWhenConstrained() {
-    if (resources.configuration.fontScale < 1.5f && resources.configuration.screenWidthDp >= 360) return
-    orientation = LinearLayout.VERTICAL
-    for (i in 0 until childCount) {
-        getChildAt(i).layoutParams = (getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply {
-            weight = 0f
-            if (i == 1) width = ViewGroup.LayoutParams.MATCH_PARENT
-            if (i == childCount - 1) gravity = Gravity.END
         }
     }
 }

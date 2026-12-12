@@ -1,7 +1,6 @@
 package cat.ishawaheed.stutager
 
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.EditText
 import android.widget.Spinner
@@ -11,21 +10,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import androidx.lifecycle.ViewModelProvider
-/**
- * TaskEditActivity
- *
- * Activity responsible for managing the task creation and editing form.
- *
- * Automatically differentiates between creation mode ("Nova activitat") and edit mode
- * ("Edita l'activitat") using the "is_edit" boolean extra passed in the Intent.
- */
+
+/** Comparteix el formulari de creació i edició i delega el desament al ViewModel. */
 class TaskEditActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //associa el ViewModel a aquesta Activity
-        val viewModel =
-            ViewModelProvider(this)[TaskEditViewModel::class.java]
+        val viewModel = ViewModelProvider(this)[TaskEditViewModel::class.java]
         val isEdit = intent.getBooleanExtra("is_edit", false)
         val taskId = intent.getStringExtra(TaskRepository.EXTRA_TASK_ID)
         val existingTask = if (isEdit && taskId != null) viewModel.findTask(taskId) else null
@@ -76,9 +67,8 @@ class TaskEditActivity : AppCompatActivity() {
         val btnCancel = findViewById<MaterialButton>(R.id.btnCancel)
 
         if (existingTask != null) {
-            // Mode EDICIÓ - Carreguem la tasca seleccionada des de TaskRepository
-            tvFormTitle?.text = getString(R.string.edit_activity_title)
-            tvFormSubtitle?.text = getString(R.string.edit_activity_subtitle)
+            tvFormTitle.text = getString(R.string.edit_activity_title)
+            tvFormSubtitle.text = getString(R.string.edit_activity_subtitle)
             etTitle.setText(existingTask.title)
             etDate.setText(existingTask.date)
             etNotes.setText(existingTask.notes)
@@ -87,44 +77,42 @@ class TaskEditActivity : AppCompatActivity() {
                 getString(R.string.form_module_value, label).equals(existingTask.module, ignoreCase = true)
             }
             moduleSpinner.setSelection(moduleIndex.coerceAtLeast(0))
-            prioritySpinner?.setSelection(existingTask.priorityIndex)
+            prioritySpinner.setSelection(existingTask.priorityIndex)
 
             val statusIndex = when (existingTask.status) {
                 getString(R.string.status_pending) -> 0
                 getString(R.string.badge_completed) -> 2
                 else -> 1 // En curs
             }
-            statusSpinner?.setSelection(statusIndex)
+            statusSpinner.setSelection(statusIndex)
 
             if (existingTask.isExam) {
-                typeToggleGroup?.check(R.id.typeExamsButton)
+                typeToggleGroup.check(R.id.typeExamsButton)
             } else {
-                typeToggleGroup?.check(R.id.typeWorksButton)
+                typeToggleGroup.check(R.id.typeWorksButton)
             }
-            btnSave?.text = getString(R.string.save_changes_btn)
+            btnSave.text = getString(R.string.save_changes_btn)
         } else {
-            // Mode CREACIÓ ("Nova activitat")
-            tvFormTitle?.text = getString(R.string.new_activity_title)
-            tvFormSubtitle?.text = getString(R.string.new_activity_subtitle)
+            tvFormTitle.text = getString(R.string.new_activity_title)
+            tvFormSubtitle.text = getString(R.string.new_activity_subtitle)
             etTitle.setText("")
             etDate.setText("")
             etNotes.setText("")
-            moduleSpinner?.setSelection(0)
-            prioritySpinner?.setSelection(1)
-            statusSpinner?.setSelection(0)
-            typeToggleGroup?.check(R.id.typeWorksButton)
-            btnSave?.text = getString(R.string.save_btn)
+            moduleSpinner.setSelection(0)
+            prioritySpinner.setSelection(1)
+            statusSpinner.setSelection(0)
+            typeToggleGroup.check(R.id.typeWorksButton)
+            btnSave.text = getString(R.string.save_btn)
         }
 
-        btnCancel?.text = getString(R.string.cancel_btn)
+        btnCancel.text = getString(R.string.cancel_btn)
 
-        findViewById<View>(R.id.btnBack)?.setOnClickListener {
+        findViewById<View>(R.id.btnBack).setOnClickListener {
             finish()
         }
 
         btnSave.setOnClickListener {
             val title = etTitle.text.toString().trim()
-
 
             val badge = viewModel.badgeForStatus(
                 statusSpinner.selectedItemPosition
@@ -141,11 +129,10 @@ class TaskEditActivity : AppCompatActivity() {
                 priorityIndex = prioritySpinner.selectedItemPosition
             )
 
-
             viewModel.saveTask(task, isEditing = existingTask != null)
         }
 
-        btnCancel?.setOnClickListener {
+        btnCancel.setOnClickListener {
             finish()
         }
     }
