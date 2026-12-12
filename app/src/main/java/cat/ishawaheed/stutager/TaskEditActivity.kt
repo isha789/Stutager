@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
+import androidx.lifecycle.ViewModelProvider
 /**
  * TaskEditActivity
  *
@@ -22,9 +23,12 @@ class TaskEditActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //associa el ViewModel a aquesta Activity
+        val viewModel =
+            ViewModelProvider(this)[TaskEditViewModel::class.java]
         val isEdit = intent.getBooleanExtra("is_edit", false)
         val taskId = intent.getStringExtra(TaskRepository.EXTRA_TASK_ID)
-        val existingTask = if (isEdit && taskId != null) TaskRepository.find(this, taskId) else null
+        val existingTask = if (isEdit && taskId != null) viewModel.findTask(taskId) else null
         if (isEdit && existingTask == null) {
             Toast.makeText(this, R.string.form_task_unavailable, Toast.LENGTH_SHORT).show()
             finish()
@@ -37,6 +41,29 @@ class TaskEditActivity : AppCompatActivity() {
         val tvFormTitle = findViewById<TextView>(R.id.tvFormTitle)
         val tvFormSubtitle = findViewById<TextView>(R.id.tvFormSubtitle)
         val etTitle = findViewById<EditText>(R.id.etTitle)
+        viewModel.uiState.observe(this) { state ->
+            etTitle.error = if (state.titleRequired) {
+                getString(R.string.form_title_required)
+            } else {
+                null
+            }
+            if (state.titleRequired) {
+                etTitle.requestFocus()
+            }
+
+            val result = state.saveResult
+            if (result != null) {
+                val message = when (result) {
+                    TaskSaveResult.CREATED -> R.string.form_task_added
+                    TaskSaveResult.UPDATED -> R.string.form_task_updated
+                    TaskSaveResult.UNAVAILABLE -> R.string.form_task_unavailable
+                }
+
+                viewModel.onSaveHandled()
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        }
         val etDate = findViewById<EditText>(R.id.etDate)
         val etNotes = findViewById<EditText>(R.id.etNotes)
         val moduleSpinner = findViewById<Spinner>(R.id.moduleSpinner)
@@ -97,18 +124,12 @@ class TaskEditActivity : AppCompatActivity() {
 
         btnSave.setOnClickListener {
             val title = etTitle.text.toString().trim()
-            if (title.isEmpty()) {
-                etTitle.requestFocus()
-                etTitle.error = getString(R.string.form_title_required)
-                return@setOnClickListener
-            }
 
-            val badge = when (statusSpinner.selectedItemPosition) {
-                1 -> BadgeType.BLUE
-                2 -> BadgeType.GREEN
-                else -> BadgeType.YELLOW
-            }
-            val task = TaskItem(
+
+            val badge = viewModel.badgeForStatus(
+                statusSpinner.selectedItemPosition
+            )
+            val task = viewModel.buildTask(
                 title = title,
                 module = getString(R.string.form_module_value, moduleSpinner.selectedItem.toString()),
                 date = etDate.text.toString().trim(),
@@ -120,17 +141,8 @@ class TaskEditActivity : AppCompatActivity() {
                 priorityIndex = prioritySpinner.selectedItemPosition
             )
 
-            if (existingTask == null) {
-                val created = TaskRepository.add(this, task)
-                Log.d("TaskEditActivity", "Tasca creada amb ID: ${created.id}")
-                Toast.makeText(this, R.string.form_task_added, Toast.LENGTH_SHORT).show()
-            } else if (TaskRepository.update(this, task)) {
-                Log.d("TaskEditActivity", "Tasca editada amb ID: ${task.id}")
-                Toast.makeText(this, R.string.form_task_updated, Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, R.string.form_task_unavailable, Toast.LENGTH_SHORT).show()
-            }
-            finish()
+
+            viewModel.saveTask(task, isEditing = existingTask != null)
         }
 
         btnCancel?.setOnClickListener {
