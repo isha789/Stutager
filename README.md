@@ -20,16 +20,15 @@ La versió actual permet crear, editar i eliminar tasques. Les dues llistes comp
 
 | Funcionalitat | Comportament actual |
 | --- | --- |
-| Inici de sessió i registre | Formularis amb validació desacoblada en temps real (nom, correu, contrasenya i confirmació) mitjançant ViewModels i LiveData. |
 | Pantalla inicial | Mostra el logo Academic Milestone amb una animació d’aparició i escala. |
 | Ajuda i benvinguda | Presenten l’app i permeten seguir el recorregut d’entrada. |
-| Inici de sessió i registre | Mostren formularis i accessos de navegació; no autentiquen usuaris. |
+| Inici de sessió i registre | Formularis amb validació en temps real mitjançant ViewModels i LiveData. Permeten la navegació, però no autentiquen usuaris ni creen comptes persistents. |
 | Menú | Mostra dues seccions principals i un menú amb preferències, ajuda i accés al compte. |
 | Llistes | Inicialment, el resum mostra tres tasques de prova i la llista general en mostra set. Les tasques noves apareixen a l’inici de totes dues llistes. Cada llista actualitza el recompte i mostra un missatge quan queda buida. |
 | Detall | Carrega la informació de la tasca seleccionada mitjançant el seu ID. |
 | Creació i edició | Comproven que hi hagi un títol i actualitzen la llista en memòria. Un Toast confirma el resultat. |
 | Eliminació | Demana confirmació i treu la tasca de les llistes. Les eliminacions de tasques d’exemple es conserven entre processos. |
-| Filtres | Permeten seleccionar criteris i netejar els camps. Aplica mostra un Toast de demostració. |
+| Filtres | Filtren la llista per cerca, mòdul, tipus, estat i prioritat. Els criteris es combinen. Aplica confirma els canvis, Neteja restableix els camps i sortir enrere conserva els filtres aplicats anteriorment. |
 | Preferències | Permeten provar les opcions de tema, ordre i visibilitat. Desa mostra un Toast de demostració. |
 
 ## Tecnologies
@@ -67,10 +66,10 @@ El recorregut inicial és:
 | Totes les tasques | `AllTasksFragment` | Mostra la llista general i l’accés als filtres. |
 | Detall | `TaskDetailActivity` | Mostra les dades i dona accés a editar o eliminar. |
 | Formulari | `TaskEditActivity` | Comparteix els modes de creació i edició. |
-| Filtres | `FiltersActivity` | Presenta la cerca, els selectors i els resultats d’exemple. |
+| Filtres | `FiltersActivity` | Permet preparar els criteris de filtratge i retornar-los a la llista en prémer Aplica. |
 | Preferències | `PreferencesActivity` | Presenta les opcions de configuració. |
 
-Obrim les pantalles secundàries amb Intents explícits. Per consultar o editar una tasca passem el seu ID amb `TaskRepository.EXTRA_TASK_ID`. L’extra `is_edit` diferencia els dos modes del formulari. Si falta l’ID o la tasca ja no està disponible, la pantalla mostra un avís i torna enrere.
+Obrim les pantalles secundàries amb Intents explícits. Per consultar o editar una tasca passem el seu ID amb `TaskRepository.EXTRA_TASK_ID`. L’extra `is_edit` diferencia els dos modes del formulari. En consultar el detall o editar una tasca existent, si falta l’ID o la tasca ja no està disponible, la pantalla mostra un avís i torna enrere. Crear una tasca nova no requereix un ID previ.
 
 ### Logo i splash
 
@@ -98,6 +97,11 @@ Les classes Kotlin es troben a `app/src/main/java/cat/ishawaheed/stutager/`.
 | `TaskItem.kt` | Defineix la `data class TaskItem` i l’enumeració `BadgeType`. |
 | `TaskRepository.kt` | Comparteix una llista mutable amb les operacions de cerca, alta, edició i eliminació. |
 | `TaskAdapter.kt` | Connecta les tasques amb les files del RecyclerView; inclou el ViewHolder. |
+| `TaskListViewModel.kt` | Observa les tasques del repositori, aplica els filtres a la llista general i calcula el resum sense filtrar. |
+| `TaskFilters.kt` | Defineix els criteris de cerca, mòdul, tipus, estat i prioritat. |
+| `TaskFilterContract.kt` | Escriu i llegeix els filtres als Intents que intercanvien la llista i la pantalla de filtres. |
+| `TaskEditViewModel.kt` | Inclou l’estat del formulari; consulta, valida, construeix i desa les tasques. |
+| `TaskDetailViewModel.kt` | Inclou l’estat del detall; observa la tasca seleccionada i gestiona l’eliminació i el seu resultat. |
 | `WindowInsetsSupport.kt` | Agrupa funcions d’ajuda per a insets i adaptació del text i de la distribució. |
 | `res/layout/` | Conté els layouts de les pantalles i `item_task.xml`. |
 | `res/drawable/` | Conté icones, el logo, fons i insígnies. |
@@ -117,6 +121,8 @@ Les classes Kotlin es troben a `app/src/main/java/cat/ishawaheed/stutager/`.
 
 `TaskRepository` és un `object` amb una sola `MutableList<TaskItem>`. La primera consulta carrega les dades d’exemple. `tasks()` retorna una còpia per mostrar i `find()` busca la tasca pel seu ID. Amb `summary = true` es mostren fins a tres tasques. Primer hi apareixen les més noves i les places lliures s’omplen amb les tasques de `SUMMARY_IDS` que encara existeixen.
 
+El repositori exposa `taskChanges` com a `LiveData<List<TaskItem>>`. Després de la inicialització i de cada alta, edició o eliminació correcta, publica una còpia actualitzada de la llista. `TaskListViewModel` utilitza aquests avisos per actualitzar les llistes, i `TaskDetailViewModel` per mantenir al dia la tasca seleccionada.
+
 Les tasques noves i les edicions duren mentre viu el procés. Girar la pantalla o obrir una altra Activity conserva la llista compartida. Quan el procés es torna a iniciar, es perden les tasques noves i les edicions. SharedPreferences desa els ID de les tasques d’exemple eliminades perquè no es tornin a carregar.
 
 ### Adapter i ViewHolder
@@ -132,7 +138,7 @@ A `TaskAdapter`:
 
 `TaskViewHolder` guarda les referències als components de cada fila perquè es puguin reutilitzar durant el scroll.
 
-El callback `onItemClick(task)` comunica la selecció al Fragment, que obre el detall amb l’ID. A `onResume()` cada Fragment consulta les dades, actualitza el mateix Adapter i el recompte, i mostra un missatge quan la llista és buida. A `onDestroyView()` desconnecta l’Adapter i allibera la referència.
+El callback `onItemClick(task)` comunica la selecció al Fragment, que obre el detall amb l’ID. Els dos Fragments comparteixen un `TaskListViewModel` associat a `MainActivity` i observen les llistes amb `viewLifecycleOwner`. Quan reben dades, actualitzen l’Adapter, el recompte i el missatge de llista buida. A `onDestroyView()` desconnecten l’Adapter i alliberen la referència.
 
 ## Formularis i accions
 
@@ -140,17 +146,32 @@ El callback `onItemClick(task)` comunica la selecció al Fragment, que obre el d
 
 El formulari comparteix layout entre els dos modes. En editar, busca la tasca per ID i omple els camps amb les seves dades. Manté les notes buides quan la tasca no en té. La data és un camp de text en format `dd/mm/aaaa`.
 
-Desar comprova que el títol, sense espais als extrems, no sigui buit. Quan és vàlid, el formulari construeix un `TaskItem` amb els camps seleccionats i escrits. En crear, el repositori assigna un ID únic durant el procés i afegeix la tasca a l’inici de la llista, de manera que també es veu al resum. En editar, `indexOfFirst()` troba la posició pel seu ID i l’element se substitueix al mateix lloc. El Toast confirma el resultat i el detall torna a llegir la tasca quan es tanca el formulari.
+`TaskEditActivity` llegeix els camps i delega en `TaskEditViewModel` la construcció i el desament del `TaskItem`. El ViewModel comprova que el títol, després de treure els espais dels extrems, no sigui buit. Si ho és, publica l’error i l’Activity el mostra al camp i hi posa el focus.
 
+En crear, el repositori assigna un ID únic durant el procés i afegeix la tasca a l’inici de la llista. En editar, substitueix la tasca identificada pel mateix ID, conservant-ne la posició. El ViewModel publica el resultat i l’Activity mostra el Toast corresponent i tanca el formulari. El resultat es marca com a gestionat amb `onSaveHandled()`.
+
+Les llistes i el detall reben els canvis a través del repositori observable.
 ### Eliminar
 
-El detall construeix un diàleg amb `MaterialAlertDialogBuilder` que mostra el nom de la tasca. Cancel·la tanca el diàleg. Elimina crida el repositori, mostra un Toast, escriu un Log i tanca el detall.
+`TaskDetailActivity` mostra un diàleg de confirmació amb el nom de la tasca. Cancel·lar tanca el diàleg sense modificar les dades. Confirmar crida `TaskDetailViewModel.deleteTask()`, que demana l’eliminació al repositori i publica el resultat.
 
-En tornar a la llista, la tasca ja no es mostra. L’eliminació queda registrada a SharedPreferences quan la tasca és d’exemple, encara que s’hagi editat durant el procés. Si es recrea el detall amb el diàleg obert, es torna a mostrar la confirmació.
+L’Activity observa aquest resultat, tanca el diàleg, mostra el Toast corresponent i tanca el detall. `onDeleteHandled()` marca el resultat com a gestionat. El ViewModel evita interpretar l’avís de la seva pròpia eliminació com un error de tasca no disponible.
 
-### Filtres i preferències
+Les llistes observen el repositori i deixen de mostrar la tasca eliminada. Quan és una tasca d’exemple, el seu ID queda registrat a SharedPreferences. Si es recrea el detall amb el diàleg obert, es recupera la confirmació.
 
-Neteja restableix els camps dels filtres i mostra un Toast. Aplica mostra un missatge i tanca la pantalla. Les dues targetes de resultats són exemples que s’oculten si s’ha eliminat la tasca corresponent. La cerca i les pestanyes de tipus de les pantalles de llistes formen part de la maqueta.
+### Filtres
+
+`FiltersActivity` permet seleccionar cerca, mòdul, tipus, estat i prioritat. En obrir-se, recupera els filtres aplicats mitjançant `TaskFilterContract`. Aplica retorna els criteris amb `RESULT_OK`; `AllTasksFragment` els rep i actualitza `TaskListViewModel`.
+
+La cerca ignora majúscules i minúscules i comprova coincidències al títol o al mòdul. Els altres criteris actius es combinen amb AND: una tasca ha de complir-los tots. Les opcions Tots o Totes es representen amb `null`. El filtratge parteix de la llista completa i conserva l’ordre dels elements.
+
+Neteja restableix els controls, però cal prémer Aplica per confirmar-ho. Sortir amb la fletxa enrere descarta els canvis pendents i conserva els filtres aplicats anteriorment. Els camps també conserven els valors en girar el dispositiu.
+
+Els resultats apareixen al RecyclerView de Totes les tasques, amb el recompte i un missatge quan no hi ha coincidències. El resum no es filtra. Les targetes i les etiquetes fixes de demostració de Filtres ja no es mostren.
+
+La cerca i les pestanyes de tipus situades directament a les pantalles de llistes encara formen part de la maqueta. El filtratge funcional es configura des del botó Filtres.
+
+### Preferències
 
 Les preferències permeten provar els selectors de tema, ordre i visibilitat de completades. Desa mostra un Toast de demostració i tanca la pantalla. El tema de l’aplicació segueix el mode del sistema.
 
@@ -190,6 +211,26 @@ Hem incorporat mesures al codi per facilitar la interacció:
 - Tractament d’insets de les barres del sistema i del teclat al formulari i a les pantalles principals.
 
 La implementació d’insets varia entre pantalles. Cal comprovar en un dispositiu les àrees tàctils, les etiquetes, el contrast, el text ampliat i la lectura amb TalkBack; no donem aquestes proves per superades només perquè hi hagi atributs d’accessibilitat.
+
+## Comprovacions manuals
+
+Hem comprovat els recorreguts següents:
+
+- Crear una tasca i editar-la sense duplicar-la.
+- Impedir el desament amb un títol buit o format només per espais.
+- Actualitzar el detall després de desar una edició.
+- Confirmar una eliminació i comprovar que desapareix de la llista.
+- Cancel·lar l’eliminació sense modificar la tasca.
+- Recuperar el diàleg d’eliminació després de girar el dispositiu.
+- Aplicar els filtres de cerca, mòdul, tipus, estat i prioritat.
+- Combinar mòdul i tipus perquè es compleixin tots dos criteris.
+- Netejar els camps i aplicar per recuperar la llista completa.
+- Sortir de Filtres sense aplicar i conservar els criteris anteriors.
+- Recuperar els filtres aplicats en reobrir la pantalla.
+- Conservar els camps pendents del formulari i dels filtres en girar el dispositiu.
+- Accedir als botons de Filtres mitjançant desplaçament en horitzontal.
+
+Aquestes comprovacions no substitueixen una revisió específica amb TalkBack, text ampliat i contrast.
 
 ## Equip i treball compartit
 
