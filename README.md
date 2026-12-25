@@ -18,6 +18,8 @@ Hem passat del prototip de pantalles a una aplicació amb navegació, un logo pr
 
 La versió actual permet crear, editar i eliminar tasques. Les dues llistes comparteixen les dades durant el procés de l’aplicació.
 
+**ACT08.1.** Hem desplegat l’API de tasques a Oracle Cloud i també la podem executar en local. L’aplicació Android encara treballa amb dades locals. Queda pendent connectar-la a l’API amb Retrofit.
+
 | Funcionalitat | Comportament actual |
 | --- | --- |
 | Pantalla inicial | Mostra el logo Academic Milestone amb una animació d’aparició i escala. |
@@ -40,14 +42,41 @@ La versió actual permet crear, editar i eliminar tasques. Les dues llistes comp
 - SharedPreferences per conservar els identificadors de les tasques d’exemple eliminades.
 - Android Studio i Gradle per desenvolupar i compilar.
 - Git i GitHub per compartir els canvis de l’equip.
-
-No utilitzem una base de dades ni un servidor en aquesta versió.
+- Docker Compose, Node.js 22 i JSON Server per executar l’API de tasques.
+- Oracle Cloud per allotjar el servei i Caddy per gestionar HTTPS i l’autenticació.
 
 ## Compilació local
 
 Amb el SDK d’Android 37 i el JDK del projecte configurats, executa `./gradlew assembleDebug` (`gradlew.bat assembleDebug` al Windows).
 
 Si la compilació acaba correctament, l’APK de depuració es genera a `app/build/outputs/apk/debug/app-debug.apk`.
+
+La compilació de l’APK és independent del backend. Per provar l’API per separat, segueix els passos següents.
+
+## API REST i desplegament del backend
+
+### Prova local amb Docker Compose
+
+Amb Docker en execució, connexió a Internet i el port 3001 lliure, executa aquestes ordres a PowerShell des de l’arrel del projecte.
+
+```powershell
+docker compose -f backend/compose.yaml up -d
+docker compose -f backend/compose.yaml logs --tail 20
+```
+
+Quan aparegui `JSON Server started on PORT :3000`, comprova el filtre combinat des del mateix ordinador.
+
+```powershell
+curl.exe -i "http://127.0.0.1:3001/tasques?module=DSAM&status=pending"
+```
+
+Amb les dades inicials, rebràs `200 OK` i una llista amb una sola tasca, «Review Kotlin». Per aturar el servei i conservar els canvis, executa `docker compose -f backend/compose.yaml down`.
+
+### Servidor compartit
+
+L’URL base és [https://stutager.thewandroid.dev/](https://stutager.thewandroid.dev/). Caddy demana les credencials individuals de l’equip. Tots els comptes comparteixen les mateixes tasques. Utilitza dades de prova i elimina només les tasques que hagis creat.
+
+La [guia del backend](backend/README.md) explica com desplegar el servei, provar el CRUD, restablir les dades locals i gestionar les còpies de seguretat.
 
 ## Pantalles i navegació
 
@@ -85,6 +114,8 @@ Les seccions principals no s’afegeixen a l’historial de Fragments. Enrere de
 
 ## Organització del projecte
 
+El directori `backend/` conté la configuració de Docker Compose, les quatre tasques inicials a `seed/db.json` i l’script `scripts/backup.sh`. La primera arrencada copia les tasques a `data/db.json` si aquest fitxer encara no existeix. Git exclou les dades actives i les còpies de seguretat.
+
 Les classes Kotlin es troben a `app/src/main/java/cat/ishawaheed/stutager/`.
 
 | Fitxer o carpeta | Responsabilitat |
@@ -112,6 +143,10 @@ Les classes Kotlin es troben a `app/src/main/java/cat/ishawaheed/stutager/`.
 | `LoginUiState.kt` i `RegisterUiState.kt` | Estats immutables de la interfície d'usuari per a Login i Registre. |
 
 ## Dades i llistes
+
+### Format de les dades de l’API
+
+`GET /tasques` retorna una llista i `GET /tasques/{id}` retorna una tasca. En crear-la, el servidor genera un `id` de tipus text. Cada tasca inclou `title`, `module`, `date` (any-mes-dia), `status` (`pending`, `in_progress` o `done`), `isExam`, `priorityIndex` (0, 1 o 2), `notes` i `imageUrl`. Si no hi ha imatge, `imageUrl` val `null`.
 
 ### Model i repositori
 
@@ -236,6 +271,13 @@ Les proves d’Espresso de `TaskFiltersTest` comproven la sincronització del se
 
 Aquestes comprovacions no substitueixen una revisió específica amb TalkBack, text ampliat i contrast.
 
+### Proves del backend (ACT08.1)
+
+- En local, hem recuperat les quatre tasques inicials i hem comprovat que el filtre `status=pending` en retorna dues.
+- Després de recrear el contenidor, hem recuperat una tasca nova pel seu ID. Els fitxers de dades i de plantilla han conservat els seus hashes.
+- A Oracle, hem obtingut `401` sense credencials i `200` amb un compte vàlid en consultar les tasques. També hem provat la creació, l’edició parcial i completa i l’eliminació per HTTPS.
+- En un entorn Linux temporal, l’script ha rebutjat un JSON invàlid i ha conservat les set còpies més recents d’un total d’onze. Hem comprovat que totes set eren idèntiques a l’original.
+
 ## Equip i treball compartit
 
 | Membre | Àrea assignada |
@@ -245,5 +287,7 @@ Aquestes comprovacions no substitueixen una revisió específica amb TalkBack, t
 | Andrei Azarin Podolchuk | Formularis, detall, confirmació d’eliminació, filtres i preferències. |
 
 
+
+Per a l’ACT08.1, l’Andrei s’encarrega de l’API, el desplegament i la documentació. En Fedor té assignades la integració amb Retrofit i la gestió de l’estat. L’Isha s’encarrega de presentar les dades a les llistes i de carregar les imatges amb Glide.
 
 Coordinem els canvis dels fitxers compartits per evitar conflictes. Les correccions pendents del repositori o de la navegació s’han d’acordar amb el membre responsable.

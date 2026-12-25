@@ -1,0 +1,27 @@
+services:
+  stutager-api:
+    image: node:22-bookworm-slim
+    container_name: stutager-api
+    working_dir: /app
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:3001:3000"
+
+    volumes:
+      - ./data:/app/data
+      - ./seed:/app/seed:ro
+
+    command:
+      - sh
+      - -ec
+      - |
+        if [ ! -f /app/data/db.json ]; then
+          echo "Initializing database from seed..."
+          cp /app/seed/db.json /app/data/db.json
+        fi
+
+        exec npx --yes json-server@1.0.0-beta.3 \
+          /app/data/db.json \
+          --host 0.0.0.0 \
+          --port 3000

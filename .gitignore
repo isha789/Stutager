@@ -64,3 +64,26 @@ cmake/
 .DS_Store
 Thumbs.db
 .idea/misc.xml
+
+# Stutager Backend
+
+# Runtime database
+/backend/data/
+
+# Database backups
+/backend/backups/
+
+# Environment variables and secrets
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
+/backend/secrets/
+
+# Server authentication and configuration
+/backend/Caddyfile
+
+# Private keys and certificates
+/backend/**/*.pem
+/backend/**/*.key
+/backend/**/id_rsa
+/backend/**/id_ed25519
