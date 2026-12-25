@@ -11,6 +11,7 @@ services:
     volumes:
       - ./data:/app/data
       - ./seed:/app/seed:ro
+      - ./images:/app/public/images:ro
 
     command:
       - sh

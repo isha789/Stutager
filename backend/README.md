@@ -13,7 +13,13 @@ Per provar el CRUD sense modificar les tasques de l’equip, inicia l’API loca
 
 Calen Git, Docker amb Compose v2, connexió a Internet per descarregar la imatge i els paquets, i el port local 3001 lliure. A Windows, inicia Docker Desktop amb contenidors Linux. Les ordres de prova utilitzen PowerShell.
 
-Si encara no tens el projecte, clona la branca que conté el backend. Abans de la integració a `main`, fes servir `git clone -b act08-api https://github.com/isha789/Stutager.git` un cop publicada la branca. Després de la integració, pots ometre `-b act08-api`.
+Si encara no tens el projecte, clona el repositori i accedeix al
+directori principal.
+
+```powershell
+git clone https://github.com/isha789/Stutager.git
+Set-Location Stutager
+```
 
 Des de l’arrel del projecte, executa aquest bloc. Si ja ets a `backend/`, omet la primera línia.
 
@@ -24,6 +30,7 @@ docker compose up -d
 docker compose ps
 docker compose logs --tail 30
 ```
+
 
 Espera fins que aparegui `JSON Server started on PORT :3000`. Docker publica aquest port al 3001 de l’ordinador. En la primera arrencada també apareix `Initializing database from seed...`.
 
@@ -125,6 +132,54 @@ curl.exe -i -u USERNAME https://stutager.thewandroid.dev/tasques
 ```
 
 Si les credencials són correctes, rebràs `200 OK` i una llista de tasques en format JSON. Sense credencials, rebràs `401 Unauthorized`. Evita que les contrasenyes i les capçaleres `Authorization` apareguin al repositori Git, als fitxers APK, a les captures de pantalla o als registres. Els membres de l’equip només necessiten les credencials de l’API.
+
+## Gestió d'imatges
+
+Les tasques poden incloure una imatge mitjançant el camp `imageUrl`.
+Per evitar la dependència de serveis externs, allotgem les imatges
+de prova a la nostra infraestructura.
+
+### Entorn local
+
+Les imatges es troben al directori `backend/images/`.
+Docker Compose munta aquest directori en mode de només lectura
+a `/app/public/images`, des d'on JSON Server serveix els fitxers
+estàtics.
+
+```text
+http://localhost:3001/images/prototype.png
+```
+
+### Entorn remot
+
+Al servidor d'Oracle Cloud, Caddy serveix directament la imatge
+des del directori `/srv/stutager/images/`.
+
+```text
+https://stutager.thewandroid.dev/images/prototype.png
+```
+
+La imatge és accessible públicament mitjançant HTTPS per facilitar
+la càrrega amb Glide. Les operacions de l'API continuen protegides
+mitjançant autenticació.
+
+Les dades inicials utilitzen la URL HTTPS del servidor remot.
+La càrrega de la imatge requereix connexió a Internet, fins i tot
+quan s'utilitza l'API local amb aquestes dades inicials.
+
+### Comprovacions
+
+| Recurs | Autenticació | Resultat |
+|---|---|---|
+| `/images/prototype.png` | No | 200 OK |
+| `/tasques` | No | 401 Unauthorized |
+| `/tasques/prototip` | Sí | 200 OK |
+
+Les comprovacions anteriors corresponen al servidor remot.
+
+Quan una tasca no té cap imatge associada, el camp `imageUrl`
+conté el valor `null`. L'aplicació Android ha de gestionar aquest
+cas i els possibles errors de càrrega.
 
 ## Format de les tasques
 
