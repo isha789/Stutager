@@ -1,0 +1,7 @@
+# Stutager Backend - Line endings
+
+/backend/**/*.sh text eol=lf
+/backend/**/*.yaml text eol=lf
+/backend/**/*.yml text eol=lf
+/backend/**/*.json text eol=lf
+/backend/**/*.md text eol=lf
